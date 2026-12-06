@@ -8,12 +8,13 @@ from fastapi import Depends, FastAPI, Query
 from src.cache import client
 from src.config import settings
 from src.database import migrate, pool
-from src.domain import contract, decision
+from src.domain import contract, decision, inspection
 from src.enums import Role
 from src.errors import configure_errors
 from src.middleware import limit_body, request_context
 from src.models import audit
 from src.routes import auth, datasets, reviews, runs
+from src.routes import inspection as inspection_routes
 from src.security import require
 
 
@@ -39,7 +40,7 @@ app = FastAPI(title=contract.TITLE, description=contract.WORKFLOW, version="1.0.
 configure_errors(app)
 app.middleware("http")(limit_body)
 app.middleware("http")(request_context)
-for router in (auth.router, datasets.router, runs.router, reviews.router):
+for router in (auth.router, datasets.router, runs.router, reviews.router, inspection_routes.router):
     app.include_router(router, prefix="/api")
 
 
@@ -60,6 +61,18 @@ def workflow():
         "observation": contract.Observation.model_json_schema(),
         "parameters": contract.Parameters.model_json_schema(),
         "handoff_rule": decision.RULE, "handoff_route": "/api/runs/{run_id}/release/cover-board-coupons",
+        "inspection": {
+            "resource": f"/api/{contract.INSPECTION_RESOURCE}",
+            "cards": f"/api/{contract.CARD_RESOURCE}",
+            "items": list(inspection.MEASUREMENTS),
+            "windows": {item: {"low": low, "high_limit": limit, "high": high}
+                        for item, (low, limit, high) in inspection.WINDOWS.items()},
+            "max_tests_per_board": inspection.MAX_TESTS,
+            "rulings": list(inspection.RULINGS),
+            "no_card_action": inspection.FULL,
+            "card_source": "approved runs only",
+            "board_route": f"/api/{contract.INSPECTION_RESOURCE}/{{board_no}}",
+        },
     }
 
 

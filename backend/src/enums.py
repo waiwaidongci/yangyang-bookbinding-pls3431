@@ -17,3 +17,20 @@ class RunState(StrEnum):
 class Verdict(StrEnum):
     APPROVE = "approve"
     REJECT = "reject"
+
+
+class Ruling(StrEnum):
+    RETEST = "retest"
+    NO_RETEST = "no_retest"
+
+
+class InspectionState(StrEnum):
+    AWAITING_MEASUREMENT = "awaiting_measurement"
+    SETTLED = "settled"
+    FULL_INSPECTION = "full_inspection"
+
+
+class OrderState(StrEnum):
+    ORDERED = "ordered"
+    CLAIMED = "claimed"
+    RETURNED = "returned"

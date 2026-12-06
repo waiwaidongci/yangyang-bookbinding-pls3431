@@ -53,6 +53,20 @@ curl --fail http://127.0.0.1:18303/api/auth/login \
 
 模拟样本来自 12 个批次，每批 15 个纸板样块。用默认组件数核验整批隔离，打乱样块次序后比较预测，复制测量列核查秩不足，提交零容量或超出批次总量的容量核对份数。
 
+## 来料快检
+
+六项量测按约定界值二值化：达到界值为高（1），低于界值为低（0）。界值取各项量测窗的中点，见 `GET /api/workflow` 的 `inspection.windows`。
+
+参照卡来自**获批**运行的每个样块记录：保存六位高低档位与获批模型的判定，被标记的记录为 `retest`，其余为 `no_retest`。
+
+1. 审核员对已批准运行调用 `POST /api/runs/{id}/reference-cards` 入账该运行的参照卡（按记录幂等，可重跑）。晚到的样块记录用 `POST /api/reference-cards/late-record` 补卡。
+2. `POST /api/inspections`（板号唯一）登记一块新板，可带已测项，并回读下一步；每块新板最多量两项。
+3. 判定：与已测档位对得上的卡全部同判即定案（`settle`），取 `retest` 或 `no_retest`；一张都对不上则送全检（`full_inspection`）；有分歧时挑一项开单（`measure`），仅当余下次数能在每个分支都判清时才开单，否则送全检。
+4. 已领的照测并占一次：`POST /api/inspections/{board_no}/claim` 领单，`POST /api/inspections/{board_no}/result` 回单后按当时可见的卡和剩余次数续判。
+5. `GET /api/inspections/{board_no}` 按板号回读下一项（`next_item`）或去向（`state`、`disposition`）。
+
+补卡与领单并发按入账先后办：卡与工作单共用同一递增入账序号，先入账者先被看见，后补的卡不会改写已领的工作单。
+
 ## 观测与算法
 
 每行均需提供批次内唯一的 `id`。范围、参数默认值和错误由 `/api/workflow` 与 API 共同约束。

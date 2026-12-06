@@ -11,6 +11,8 @@ DOWNSTREAM = '交接按整批纸板留出验证的低维轴、两项典型装订
 RESOURCE = 'cover-board-coupons'
 SAMPLE_FILE = 'wuxiu-board-coupon-c18.json'
 MIN_ROWS = 35
+INSPECTION_RESOURCE = 'inspections'
+CARD_RESOURCE = 'reference-cards'
 
 
 class Observation(BaseModel):
